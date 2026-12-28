@@ -6,9 +6,9 @@
 #lock h1{font:normal 54px var(--serif);letter-spacing:.23em;margin:6px 0 0 .23em}
 #lock img{width:52px;margin:0 auto 24px;filter:invert(46%) sepia(20%) saturate(1073%) hue-rotate(357deg)}
 #lock h3{font:400 18px var(--serif);letter-spacing:.3em;margin:0 0 42px}
-#lock input,#lock button{border-radius:3px;width:100%}
+#lock input[type=password],#lock button{border-radius:3px;width:100%}
 #lock button{background:#233f43;color:white;letter-spacing:.25em}
 #msg{height:22px;margin:15px 0 0;color:#856636;font-size:13px}
 </style>
-<div id="lock"><form><img src="mark.svg" alt=""><small>B E Y O N D</small><h1>彼世</h1><h3>世界设定集</h3><input aria-label="阅读口令" placeholder="输入阅读口令" type="password" autocomplete="current-password" required><button>打开设定集</button><p id="msg" role="status"></p></form></div>
+<div id="lock"><form><img src="mark.svg" alt=""><small>B E Y O N D</small><h1>彼世</h1><h3>世界设定集</h3><input aria-label="阅读口令" placeholder="输入阅读口令" type="password" autocomplete="current-password" required><label style="display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 16px"><input id="remember" type="checkbox" style="width:18px;margin:0">在此设备记住口令</label><button>打开设定集</button><p id="msg" role="status"></p></form></div>
 <script src="unlock.js"></script></html>
