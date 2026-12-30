@@ -52,7 +52,16 @@ async function openBook(stored){
  const seed=stored||await crypto.subtle.importKey('raw',new TextEncoder().encode(form.querySelector('input').value.trim()),'PBKDF2',false,['deriveKey'])
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes.slice(0,16)},seed,{name:'AES-GCM',length:256},false,['decrypt'])
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))
- const {body,book,photos,app:appCode}=JSON.parse(new TextDecoder().decode(plain))
+ const {body,book,photos,rain,cover,app:appCode}=JSON.parse(new TextDecoder().decode(plain))
+ const coverURL=URL.createObjectURL(new Blob([Uint8Array.from(atob(cover),x=>x.charCodeAt(0))],{type:'image/jpeg'}))
+ // Decode long clips in bounded pieces, including on older mobile browsers.
+ const chunks=[]
+ for(let i=0;i<rain.length;i+=262144){
+  const part=atob(rain.slice(i,i+262144)),buf=new Uint8Array(part.length)
+  for(let j=0;j<part.length;j++)buf[j]=part.charCodeAt(j)
+  chunks.push(buf)
+ }
+ const videoURL=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}))
  const urls=photos.map(data=>URL.createObjectURL(new Blob([Uint8Array.from(atob(data),x=>x.charCodeAt(0))],{type:'image/jpeg'})))
  rememberNowOnDevice=()=>device('reading',seed)
  if(!stored&&remember.checked){
@@ -64,7 +73,7 @@ async function openBook(stored){
  style.textContent='.hero{background-image:linear-gradient(90deg,var(--paper) 2%,transparent 65%),linear-gradient(0deg,var(--paper),transparent 18%),url('+urls[0]+')}@media(max-width:760px){.hero{background-image:linear-gradient(0deg,var(--paper) 34%,transparent 58%),url('+urls[0]+')}}'
  document.head.append(style)
  const content=document.createElement('script')
- content.textContent=book.replace(/(\d+)\.jpg/g,(name,i)=>urls[i]||name)+';const urls='+JSON.stringify(urls)
+ content.textContent=book.replace(/(\d+)\.jpg/g,(name,i)=>urls[i]||name)+';const urls='+JSON.stringify(urls)+';const rainURL='+JSON.stringify(videoURL)+';const rainCover='+JSON.stringify(coverURL)
  document.body.append(content)
  const app=document.createElement('script');app.textContent=appCode;document.body.append(app)
  }catch(err){
