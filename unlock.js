@@ -35,7 +35,8 @@ async function localNotes(){
  return Promise.all(entries.map(async entry=>JSON.parse(await readLocal(entry))))
 }
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+const releaseStamp=new URL(document.currentScript.src).search
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js'+releaseStamp)
 const form=document.querySelector('form'),msg=document.querySelector('#msg')
 let rememberNowOnDevice
 const pass=form.querySelector('input'),remember=document.querySelector('#remember')
@@ -45,7 +46,7 @@ async function openBook(stored){
  form.querySelector('button').disabled=true
  msg.textContent='正在打开…'
  try{
- const response=await fetch('./volume.bin')
+ const response=await fetch('./volume.bin'+releaseStamp)
  if(!response.ok)throw Error('download')
  const bytes=new Uint8Array(await response.arrayBuffer())
  const seed=stored||await crypto.subtle.importKey('raw',new TextEncoder().encode(form.querySelector('input').value.trim()),'PBKDF2',false,['deriveKey'])
@@ -63,7 +64,7 @@ async function openBook(stored){
  style.textContent='.hero{background-image:linear-gradient(90deg,var(--paper) 2%,transparent 65%),linear-gradient(0deg,var(--paper),transparent 18%),url('+urls[0]+')}@media(max-width:760px){.hero{background-image:linear-gradient(0deg,var(--paper) 34%,transparent 58%),url('+urls[0]+')}}'
  document.head.append(style)
  const content=document.createElement('script')
- content.textContent=book.replace(/([0-3])\.jpg/g,(_,i)=>urls[i])+';const urls='+JSON.stringify(urls)
+ content.textContent=book.replace(/(\d+)\.jpg/g,(name,i)=>urls[i]||name)+';const urls='+JSON.stringify(urls)
  document.body.append(content)
  const app=document.createElement('script');app.textContent=appCode;document.body.append(app)
  }catch(err){
